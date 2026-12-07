@@ -204,7 +204,7 @@ async function loadGallery() {
         // Update ONLY Engagement from Google Drive
         try {
             const engagementResponse = await fetch(
-                "https://script.google.com/macros/s/AKfycbz-tnlHi3NyAuTyxRI6PNWP_d00zWss-WG0f89zUmlZk5EoUw4rxfMgkfqr22amY12C/exec",
+                "https://script.google.com/macros/s/AKfycbx-ZZ_1Uvvt9og3HahMSkGV35Si7zYGsudAGKUOHUAdAV0aW3PswSzwaIWJhXpi6YAE/exec",
                 { cache: "no-store" }
             );
 

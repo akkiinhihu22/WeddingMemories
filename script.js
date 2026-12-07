@@ -80,20 +80,20 @@ function createCard(src, type, photos = [], index = 0) {
 
     card.dataset.search = src.split("/").pop().toLowerCase();
 
-    card.dataset.search = src.split("/").pop().toLowerCase();
-
     if (type === "photo") {
         const image = document.createElement("img");
 
         image.src = src;
         image.alt = "Wedding photo";
         image.loading = "lazy";
+
         image.onclick = function () {
-    console.log("Photo clicked:", src);
-    openPhoto(photos, index);
-};
+            console.log("Photo clicked:", src);
+            openPhoto(photos, index);
+        };
 
         card.appendChild(image);
+
     } else {
         const video = document.createElement("video");
 
@@ -126,25 +126,26 @@ function createEventSection(event, media) {
     heading.textContent = event.name;
 
     section.appendChild(heading);
+
     // Search bar only for Engagement
-if (event.id === "engagement") {
-    const search = document.createElement("input");
+    if (event.id === "engagement") {
+        const search = document.createElement("input");
 
-    search.type = "text";
-    search.placeholder = "Search Engagement photos and videos...";
-    search.className = "engagement-search";
+        search.type = "text";
+        search.placeholder = "Search Engagement photos and videos...";
+        search.className = "engagement-search";
 
-    search.addEventListener("input", () => {
-        const query = search.value.toLowerCase().trim();
+        search.addEventListener("input", () => {
+            const query = search.value.toLowerCase().trim();
 
-        section.querySelectorAll(".gallery-item").forEach(card => {
-            card.style.display =
-                card.dataset.search.includes(query) ? "" : "none";
+            section.querySelectorAll(".gallery-item").forEach(card => {
+                card.style.display =
+                    card.dataset.search.includes(query) ? "" : "none";
+            });
         });
-    });
 
-    section.appendChild(search);
-}
+        section.appendChild(search);
+    }
 
     // Photos
     const photoHeading = document.createElement("h3");
@@ -223,6 +224,7 @@ async function loadGallery() {
             }
 
             media.engagement = {
+                ...media.engagement,
                 photos: engagement.photos,
                 videos: engagement.videos
             };
@@ -255,35 +257,10 @@ async function loadGallery() {
             "Gallery could not load. Please check media.json.";
     }
 }
-async function loadGallery() {
-    try {
-        const response = await fetch("./media.json");
 
-        if (!response.ok) {
-            throw new Error("media.json could not be loaded.");
-        }
-
-        const media = await response.json();
-
-        galleryContainer.innerHTML = "";
-
-        events.forEach(event => {
-            const eventMedia = media[event.id] || {
-                photos: [],
-                videos: []
-            };
-
-            createEventSection(event, eventMedia);
-        });
-
-    } catch (error) {
-        console.error("Gallery loading error:", error);
-        galleryContainer.textContent =
-            "Gallery could not load. Please check media.json and Live Server.";
-    }
-}
-
+// Load gallery only once
 loadGallery();
+
 // SEARCH AND EVENT FILTER
 const searchInput = document.getElementById("gallery-search");
 const eventFilter = document.getElementById("event-filter");

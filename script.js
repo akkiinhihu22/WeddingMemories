@@ -189,7 +189,72 @@ if (event.id === "engagement") {
     galleryContainer.appendChild(section);
 }
 
-// Load media.json
+// Load local media.json and Google Drive Engagement gallery
+async function loadGallery() {
+    try {
+        const response = await fetch("./media.json");
+
+        if (!response.ok) {
+            throw new Error("media.json could not be loaded.");
+        }
+
+        const media = await response.json();
+
+        // Update ONLY Engagement from Google Drive
+        try {
+            const engagementResponse = await fetch(
+                "https://script.google.com/macros/s/AKfycbz-tnlHi3NyAuTyxRI6PNWP_d00zWss-WG0f89zUmlZk5EoUw4rxfMgkfqr22amY12C/exec",
+                { cache: "no-store" }
+            );
+
+            if (!engagementResponse.ok) {
+                throw new Error("Engagement API request failed.");
+            }
+
+            const driveData = await engagementResponse.json();
+            const engagement = driveData.engagement;
+
+            if (
+                !engagement ||
+                !Array.isArray(engagement.photos) ||
+                !Array.isArray(engagement.videos)
+            ) {
+                throw new Error("Invalid Engagement API data.");
+            }
+
+            media.engagement = {
+                photos: engagement.photos,
+                videos: engagement.videos
+            };
+
+            console.log("Engagement Google Drive gallery loaded.");
+
+        } catch (apiError) {
+            console.error(
+                "Engagement API error. Using existing media.json:",
+                apiError
+            );
+        }
+
+        galleryContainer.innerHTML = "";
+
+        // Build all five events
+        events.forEach(event => {
+            const eventMedia = media[event.id] || {
+                photos: [],
+                videos: []
+            };
+
+            createEventSection(event, eventMedia);
+        });
+
+    } catch (error) {
+        console.error("Gallery loading error:", error);
+
+        galleryContainer.textContent =
+            "Gallery could not load. Please check media.json.";
+    }
+}
 async function loadGallery() {
     try {
         const response = await fetch("./media.json");
